@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ääniohjattu meditaatio</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+            background-color: #f0f8ff;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #status {
+            margin: 20px;
+            font-size: 18px;
+        }
+        #timer {
+            font-size: 24px;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Ääniohjattu meditaatio</h1>
+    <div>
+        <label for="duration">Meditaation kesto (minuutteina):</label>
+        <input type="number" id="duration" min="1" max="60" value="10">
+    </div>
+    <button id="start">Aloita meditaatio</button>
+    <p id="status">Valitse kesto ja paina "Aloita meditaatio".</p>
+    <p id="timer">00:00</p>
+
+    <!-- Taustamusiikki (piilotettu audio-elementti) -->
+    <audio id="backgroundMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        Selaimesi ei tue audio-elementtiä.
+    </audio>
+
+    <script>
+        const startButton = document.getElementById('start');
+        const statusText = document.getElementById('status');
+        const timerText = document.getElementById('timer');
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        const durationInput = document.getElementById('duration');
+
+        // Puhesynteesi (TTS)
+        const synth = window.speechSynthesis;
+        let meditationActive = false;
+        let timer;
+        let secondsLeft;
+
+        // Puheentunnistus
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = 'fi-FI';
+        recognition.interimResults = false;
+
+        // Dynaamiset meditaatio-ohjeet
+        const meditationSteps = [
+            "Ota syvä hengitys sisään...",
+            "Pidä hengitystäsi hetki...",
+            "Hengitä hitaasti ulos...",
+            "Keskity hengitykseesi. Jos mielesi vaeltaa, palauta huomiosi hengitykseen.",
+            "Tunne, miten keuhkosi täyttyvät ilmalla...",
+            "Hengitä ulos ja rentoudu entisestään...",
+            "Kuuntele ympärilläsi olevia ääniä, mutta älä anna niiden häiritä sinua.",
+            "Jatka hengittämistä rauhallisesti...",
+            "Sano mielessäsi: 'Olen rauhallinen ja läsnä tässä hetkessä.'",
+            "Hengitä syvään ja tunne, miten kehoasi täyttää rauha..."
+        ];
+
+        // Puheentunnistuksen käsittely
+        recognition.onresult = (event) => {
+            const command = event.results[0][0].transcript.toLowerCase();
+            if (command.includes('keskeytä') && meditationActive) {
+                pauseMeditation();
+            } else if (command.includes('jatka') && !meditationActive) {
+                resumeMeditation();
+            } else if (command.includes('lopeta')) {
+                endMeditation();
+            }
+        };
+
+        // Puheohjausfunktio
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'fi-FI';
+            utterance.rate = 0.9; // Hitaampi puhe
+            synth.speak(utterance);
+        }
+
+        // Aloita meditaatio
+        function startMeditation() {
+            const duration = parseInt(durationInput.value) * 60; // Muunnetaan minuutit sekunneiksi
+            secondsLeft = duration;
+            meditationActive = true;
+            statusText.textContent = "Meditaatio käynnissä. Kuuntelen komentoja ('keskeytä', 'jatka', 'lopeta').";
+            updateTimer();
+            timer = setInterval(() => {
+                secondsLeft--;
+                updateTimer();
+                if (secondsLeft <= 0) {
+                    endMeditation();
+                }
+            }, 1000);
+
+            // Käynnistä taustamusiikki
+            backgroundMusic.volume = 0.3; // Hiljaisempi tausta
+            backgroundMusic.play();
+
+            // Aloita puheohjaus (satunnainen ohje 10 sekunnin välein)
+            speak("Aloitetaan meditaatio. Istu mukavasti ja sulje silmäsi.");
+            const meditationInterval = setInterval(() => {
+                if (meditationActive) {
+                    const randomStep = meditationSteps[Math.floor(Math.random() * meditationSteps.length)];
+                    speak(randomStep);
+                } else {
+                    clearInterval(meditationInterval);
+                }
+            }, 10000);
+
+            recognition.start();
+        }
+
+        // Keskeytä meditaatio
+        function pauseMeditation() {
+            meditationActive = false;
+            statusText.textContent = "Meditaatio keskeytetty. Sano 'jatka', kun olet valmis.";
+            synth.cancel();
+            backgroundMusic.pause();
+            clearInterval(timer);
+        }
+
+        // Jatka meditaatiota
+        function resumeMeditation() {
+            meditationActive = true;
+            statusText.textContent = "Jatketaan meditaatiota...";
+            backgroundMusic.play();
+            timer = setInterval(() => {
+                secondsLeft--;
+                updateTimer();
+                if (secondsLeft <= 0) {
+                    endMeditation();
+                }
+            }, 1000);
+            recognition.start();
+        }
+
+        // Päivitä ajastin
+        function updateTimer() {
+            const mins = Math.floor(secondsLeft / 60);
+            const secs = secondsLeft % 60;
+            timerText.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Lopeta meditaatio
+        function endMeditation() {
+            meditationActive = false;
+            statusText.textContent = "Meditaatio päättyi. Kiitos osallistumisesta!";
+            synth.cancel();
+            backgroundMusic.pause();
+            backgroundMusic.currentTime = 0;
+            clearInterval(timer);
+            recognition.stop();
+        }
+
+        // Aloitusnapin toiminto
+        startButton.addEventListener('click', () => {
+            if (!meditationActive) {
+                startMeditation();
+            }
+        });
+    </script>
+</body>
+</html>
