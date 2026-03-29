@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Ääniohjattu meditaatio</title>
+    <title>Rauhallinen meditaatio</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -32,7 +32,7 @@
     </style>
 </head>
 <body>
-    <h1>Ääniohjattu meditaatio</h1>
+    <h1>Rauhallinen meditaatio</h1>
     <div>
         <label for="duration">Meditaation kesto (minuutteina):</label>
         <input type="number" id="duration" min="1" max="60" value="10">
@@ -41,9 +41,9 @@
     <p id="status">Valitse kesto ja paina "Aloita meditaatio".</p>
     <p id="timer">00:00</p>
 
-    <!-- Taustamusiikki (piilotettu audio-elementti) -->
+    <!-- Taustamusiikki (korvaa src omalla äänitiedostollasi) -->
     <audio id="backgroundMusic" loop>
-        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        <source src="https://www.soundjay.com/buttons/sounds/ambient-sound-1.mp3" type="audio/mpeg">
         Selaimesi ei tue audio-elementtiä.
     </audio>
 
@@ -65,18 +65,22 @@
         recognition.lang = 'fi-FI';
         recognition.interimResults = false;
 
-        // Dynaamiset meditaatio-ohjeet
+        // Monipuoliset meditaatio-ohjeet (10+ vaihtoehtoa)
         const meditationSteps = [
-            "Ota syvä hengitys sisään...",
-            "Pidä hengitystäsi hetki...",
-            "Hengitä hitaasti ulos...",
-            "Keskity hengitykseesi. Jos mielesi vaeltaa, palauta huomiosi hengitykseen.",
-            "Tunne, miten keuhkosi täyttyvät ilmalla...",
-            "Hengitä ulos ja rentoudu entisestään...",
+            "Ota syvä hengitys sisään... ja hengitä hitaasti ulos.",
+            "Tunne, miten jokainen hengitys tuo rauhaa kehoosi.",
+            "Kuvittele, että olet turvallisessa paikassa. Mitä näet, kuulet ja tunnet?",
+            "Skannaa kehoasi varpaista päähän. Huomaatko jännitystä? Hengitä se pois.",
+            "Toista mielessäsi: 'Olen täällä, olen rauhallinen.'",
+            "Keskity sydämesi sykkeeseen. Tunne, miten se lyö rauhallisesti.",
             "Kuuntele ympärilläsi olevia ääniä, mutta älä anna niiden häiritä sinua.",
-            "Jatka hengittämistä rauhallisesti...",
-            "Sano mielessäsi: 'Olen rauhallinen ja läsnä tässä hetkessä.'",
-            "Hengitä syvään ja tunne, miten kehoasi täyttää rauha..."
+            "Tunne, miten tuoli tai lattia kannattelee sinua. Olet turvassa.",
+            "Hengitä sisään... ja ulos... Anna ajatusten kulkea ohi kuin pilviä taivaalla.",
+            "Keskity hengitykseesi. Jos mielesi vaeltaa, palauta huomiosi hellästi hengitykseen.",
+            "Tunne, miten kehoasi täyttää rauha ja rentous.",
+            "Kuvittele, että jokainen uloshengitys vie mukanaan stressiä.",
+            "Ole läsnä tässä hetkessä. Ei menneisyyttä, ei tulevaisuutta.",
+            "Tunne, miten kehoasi täyttää lämpö ja rauha."
         ];
 
         // Puheentunnistuksen käsittely
@@ -95,7 +99,7 @@
         function speak(text) {
             const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = 'fi-FI';
-            utterance.rate = 0.9; // Hitaampi puhe
+            utterance.rate = 0.8; // Hitaampi puhe
             synth.speak(utterance);
         }
 
@@ -115,10 +119,10 @@
             }, 1000);
 
             // Käynnistä taustamusiikki
-            backgroundMusic.volume = 0.3; // Hiljaisempi tausta
+            backgroundMusic.volume = 0.2; // Hiljaisempi tausta
             backgroundMusic.play();
 
-            // Aloita puheohjaus (satunnainen ohje 10 sekunnin välein)
+            // Aloita puheohjaus (1 ohje/minuutti)
             speak("Aloitetaan meditaatio. Istu mukavasti ja sulje silmäsi.");
             const meditationInterval = setInterval(() => {
                 if (meditationActive) {
@@ -127,7 +131,7 @@
                 } else {
                     clearInterval(meditationInterval);
                 }
-            }, 10000);
+            }, 60000); // 1 minuutin välein
 
             recognition.start();
         }
